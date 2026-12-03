@@ -49,12 +49,26 @@ impl fmt::Display for Error {
             Error::Syntax { message, position } => {
                 write!(f, "syntax error at position {position}: {message}")
             }
-            // STUB (mentor, M1 step 4): Postgres messages, see the variant docs.
-            Error::NumericOutOfRange(_)
-            | Error::ValueOutOfRange { .. }
-            | Error::DivisionByZero
-            | Error::UndefinedBinaryOperator { .. }
-            | Error::UndefinedUnaryOperator { .. } => todo!(),
+            Error::NumericOutOfRange(ty) => write!(f, "{} out of range", ty.name()),
+            Error::ValueOutOfRange { value, ty } => write!(
+                f,
+                "value \"{value}\" is out of range for type {}",
+                ty.name()
+            ),
+            Error::DivisionByZero => write!(f, "division by zero"),
+            Error::UndefinedBinaryOperator { op, left, right } => write!(
+                f,
+                "operator does not exist: {} {} {}",
+                left.name(),
+                op.symbol(),
+                right.name()
+            ),
+            Error::UndefinedUnaryOperator { op, operand } => write!(
+                f,
+                "operator does not exist: {} {}",
+                op.symbol(),
+                operand.name()
+            ),
         }
     }
 }

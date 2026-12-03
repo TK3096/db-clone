@@ -38,7 +38,9 @@ pub enum UnaryOp {
 impl UnaryOp {
     /// The operator as written in SQL (`-`), for error messages.
     pub fn symbol(&self) -> &'static str {
-        todo!() // STUB (mentor, M1 step 4)
+        match self {
+            UnaryOp::Neg => "-",
+        }
     }
 }
 
@@ -53,6 +55,11 @@ pub enum BinaryOp {
 impl BinaryOp {
     /// The operator as written in SQL (`+`, `-`, `*`, `/`), for error messages.
     pub fn symbol(&self) -> &'static str {
-        todo!() // STUB (mentor, M1 step 4)
+        match self {
+            BinaryOp::Add => "+",
+            BinaryOp::Sub => "-",
+            BinaryOp::Mul => "*",
+            BinaryOp::Div => "/",
+        }
     }
 }
