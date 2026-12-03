@@ -35,10 +35,31 @@ pub enum UnaryOp {
     Neg,
 }
 
+impl UnaryOp {
+    /// The operator as written in SQL (`-`), for error messages.
+    pub fn symbol(&self) -> &'static str {
+        match self {
+            UnaryOp::Neg => "-",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryOp {
     Add,
     Sub,
     Mul,
     Div,
+}
+
+impl BinaryOp {
+    /// The operator as written in SQL (`+`, `-`, `*`, `/`), for error messages.
+    pub fn symbol(&self) -> &'static str {
+        match self {
+            BinaryOp::Add => "+",
+            BinaryOp::Sub => "-",
+            BinaryOp::Mul => "*",
+            BinaryOp::Div => "/",
+        }
+    }
 }

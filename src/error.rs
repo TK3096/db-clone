@@ -2,6 +2,9 @@
 
 use std::fmt;
 
+use crate::sql::ast::{BinaryOp, UnaryOp};
+use crate::types::DataType;
+
 #[derive(Debug)]
 pub enum Error {
     Io(std::io::Error),
@@ -9,6 +12,27 @@ pub enum Error {
     Syntax {
         message: String,
         position: usize,
+    },
+    /// SQLSTATE 22003. Arithmetic overflow. Display: `integer out of range` / `bigint out of range`.
+    NumericOutOfRange(DataType),
+    /// SQLSTATE 22003. A literal too big for `ty`.
+    /// Display: `value "99999999999999999999" is out of range for type bigint`.
+    ValueOutOfRange {
+        value: String,
+        ty: DataType,
+    },
+    /// SQLSTATE 22012. Display: `division by zero`.
+    DivisionByZero,
+    /// SQLSTATE 42883. Display: `operator does not exist: boolean + integer`.
+    UndefinedBinaryOperator {
+        op: BinaryOp,
+        left: DataType,
+        right: DataType,
+    },
+    /// SQLSTATE 42883. Display: `operator does not exist: - boolean`.
+    UndefinedUnaryOperator {
+        op: UnaryOp,
+        operand: DataType,
     },
 }
 
@@ -25,6 +49,26 @@ impl fmt::Display for Error {
             Error::Syntax { message, position } => {
                 write!(f, "syntax error at position {position}: {message}")
             }
+            Error::NumericOutOfRange(ty) => write!(f, "{} out of range", ty.name()),
+            Error::ValueOutOfRange { value, ty } => write!(
+                f,
+                "value \"{value}\" is out of range for type {}",
+                ty.name()
+            ),
+            Error::DivisionByZero => write!(f, "division by zero"),
+            Error::UndefinedBinaryOperator { op, left, right } => write!(
+                f,
+                "operator does not exist: {} {} {}",
+                left.name(),
+                op.symbol(),
+                right.name()
+            ),
+            Error::UndefinedUnaryOperator { op, operand } => write!(
+                f,
+                "operator does not exist: {} {}",
+                op.symbol(),
+                operand.name()
+            ),
         }
     }
 }
