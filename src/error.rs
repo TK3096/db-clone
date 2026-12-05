@@ -34,6 +34,9 @@ pub enum Error {
         op: UnaryOp,
         operand: DataType,
     },
+    /// SQLSTATE 08P01, severity FATAL: a malformed or unsupported frontend message.
+    /// The connection is closed after reporting it. Display: the message as is.
+    Protocol(String),
 }
 
 impl From<std::io::Error> for Error {
@@ -69,6 +72,8 @@ impl fmt::Display for Error {
                 op.symbol(),
                 operand.name()
             ),
+            // STUB (mentor, M1 step 5)
+            Error::Protocol(_) => todo!(),
         }
     }
 }
