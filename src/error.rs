@@ -72,8 +72,7 @@ impl fmt::Display for Error {
                 op.symbol(),
                 operand.name()
             ),
-            // STUB (mentor, M1 step 5)
-            Error::Protocol(_) => todo!(),
+            Error::Protocol(e) => write!(f, "{e}"),
         }
     }
 }
