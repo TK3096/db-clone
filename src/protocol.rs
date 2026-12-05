@@ -130,6 +130,9 @@ pub fn read_startup(r: &mut impl Read) -> Result<Startup, Error> {
 
             Ok(Startup::Startup(params))
         }
+        SSL_REQUEST_CODE | GSS_ENC_REQUEST_CODE | CANCEL_REQUEST_CODE => Err(Error::Protocol(
+            "invalid length of startup packet".to_string(),
+        )),
         _ => Err(Error::Protocol(format!("invalid startup code {code}"))),
     }
 }
@@ -160,12 +163,11 @@ pub fn read_frontend(r: &mut impl Read) -> Result<Frontend, Error> {
     match tag {
         b'X' if body.is_empty() => Ok(Frontend::Terminate),
         b'Q' => {
-            if body.pop() != Some(0) {
+            let (query, rest) = take_cstr(&body)?;
+
+            if !rest.is_empty() {
                 return Err(Error::Protocol("invalid string in message".to_string()));
             }
-
-            let query = String::from_utf8(body)
-                .map_err(|_| Error::Protocol("invalid string in message".to_string()))?;
 
             Ok(Frontend::Query(query))
         }
