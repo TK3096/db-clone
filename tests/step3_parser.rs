@@ -9,6 +9,7 @@ use db_clone::sql::parser::parse;
 fn select(sql: &str) -> Vec<Expr> {
     match parse(sql) {
         Ok(Statement::Select(exprs)) => exprs,
+        Ok(other) => panic!("parse({sql:?}) should be a SELECT, got {other:?}"),
         Err(e) => panic!("parse({sql:?}) failed: {e:?}"),
     }
 }

@@ -7,4 +7,5 @@ publish = false
 [dependencies]
 
 [dev-dependencies]
+postgres = "0.19.15"
 tempfile = "3.27.0"
