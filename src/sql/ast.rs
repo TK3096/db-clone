@@ -6,6 +6,8 @@
 pub enum Statement {
     /// `SELECT <expr>[, <expr>...]`
     Select(Vec<Expr>),
+    /// No statement at all: `""`, whitespace, comments, or a lone `;`. Answered with `I`.
+    Empty,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

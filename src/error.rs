@@ -1,4 +1,13 @@
-//! Crate-wide error type. Maps to SQLSTATE codes in later steps.
+//! Crate-wide error type.
+//!
+//! Agreed in M1 step 6 (how an `Error` becomes an ErrorResponse):
+//! - `sqlstate()`: Syntax 42601, NumericOutOfRange/ValueOutOfRange 22003, DivisionByZero 22012,
+//!   UndefinedBinaryOperator/UndefinedUnaryOperator 42883, Protocol 08P01, Io 58030.
+//! - `position()`: `Some` only for `Syntax` (field `P`).
+//! - `is_fatal()`: `Protocol` and `Io` (severity FATAL, then the connection closes).
+//! - `Display` is the ErrorResponse message (field `M`). For `Syntax` that is just `message`;
+//!   the position travels separately in `P`.
+//! - Implements `std::error::Error` (no `source()` yet).
 
 use std::fmt;
 
@@ -39,6 +48,23 @@ pub enum Error {
     Protocol(String),
 }
 
+impl Error {
+    /// The SQLSTATE code for ErrorResponse field `C`, e.g. `"42601"`.
+    pub fn sqlstate(&self) -> &'static str {
+        todo!()
+    }
+
+    /// The 1-based char position for ErrorResponse field `P`. `Some` only for `Syntax`.
+    pub fn position(&self) -> Option<usize> {
+        todo!()
+    }
+
+    /// True if the connection must close after reporting this error (severity FATAL).
+    pub fn is_fatal(&self) -> bool {
+        todo!()
+    }
+}
+
 impl From<std::io::Error> for Error {
     fn from(err: std::io::Error) -> Self {
         Error::Io(err)
@@ -76,3 +102,5 @@ impl fmt::Display for Error {
         }
     }
 }
+
+impl std::error::Error for Error {}
