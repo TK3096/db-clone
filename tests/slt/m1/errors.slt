@@ -1,0 +1,109 @@
+# M1: errors. Each is checked by SQLSTATE, then by message.
+
+# --- overflow (22003) ---
+
+query error (22003)
+SELECT 2147483647 + 1
+
+query error integer out of range
+SELECT 2147483647 + 1
+
+query error integer out of range
+SELECT 65536 * 65536
+
+query error integer out of range
+SELECT (-2147483647 - 1) / -1
+
+query error integer out of range
+SELECT -(-2147483647 - 1)
+
+query error bigint out of range
+SELECT 9223372036854775807 + 1
+
+query error bigint out of range
+SELECT 3000000000 * 4000000000
+
+# --- division by zero (22012) ---
+
+query error (22012)
+SELECT 1 / 0
+
+query error division by zero
+SELECT 2147483648 / 0
+
+query error division by zero
+SELECT 1 / (2 - 2)
+
+# The left operand fails first.
+query error division by zero
+SELECT (1 / 0) + (2147483647 + 1)
+
+# One failing column fails the whole query.
+query error division by zero
+SELECT 1, 1 / 0
+
+# --- undefined operator (42883) ---
+
+query error (42883)
+SELECT true + 1
+
+query error operator does not exist: boolean \+ integer
+SELECT true + 1
+
+query error operator does not exist: integer - boolean
+SELECT 1 - true
+
+query error operator does not exist: bigint \* boolean
+SELECT 2147483648 * false
+
+query error operator does not exist: - boolean
+SELECT -true
+
+# divergence: PG types a quoted literal as `unknown` and coerces it to the other side;
+# db-clone types it as text.
+onlyif postgres
+query I
+SELECT 1 + '2'
+----
+3
+
+onlyif db-clone
+query error operator does not exist: integer \+ text
+SELECT 1 + '2'
+
+onlyif postgres
+query error invalid input syntax for type integer: "a"
+SELECT 'a' + 1
+
+onlyif db-clone
+query error operator does not exist: text \+ integer
+SELECT 'a' + 1
+
+# --- syntax errors (42601) ---
+
+statement error (42601)
+SELECT 1 +
+
+statement error syntax error at end of input
+SELECT 1 +
+
+statement error syntax error at end of input
+SELECT (1
+
+statement error syntax error at or near "2"
+SELECT 1 2
+
+statement error syntax error at or near "\)"
+SELECT 1 + )
+
+statement error syntax error at or near ","
+SELECT ,
+
+statement error syntax error at or near "'x'"
+SELECT 1 'x'
+
+statement error syntax error at or near "1"
+1
+
+statement error unterminated quoted string
+SELECT 'abc

@@ -1,0 +1,97 @@
+# M1: integer arithmetic.
+
+query I
+SELECT 1 + 2
+----
+3
+
+query I
+SELECT 1 - 2 - 3
+----
+-4
+
+# Precedence: * and / bind tighter than + and -.
+query I
+SELECT 1 + 2 * 3
+----
+7
+
+query I
+SELECT (1 + 2) * 3
+----
+9
+
+query I
+SELECT 2 * 3 - 4 / 2
+----
+4
+
+# Unary minus binds tightest.
+query I
+SELECT -2 * 3
+----
+-6
+
+query I
+SELECT - - 2
+----
+2
+
+query I
+SELECT -(1 + 2)
+----
+-3
+
+# Division truncates toward zero.
+query IIII
+SELECT 7 / 2, -7 / 2, 7 / -2, -7 / -2
+----
+3 -3 -3 3
+
+query I
+SELECT 0 / 5
+----
+0
+
+# int8 on either side gives an int8 result.
+query I
+SELECT 1 + 2147483648
+----
+2147483649
+
+query I
+SELECT 2147483647 + 2147483648
+----
+4294967295
+
+query I
+SELECT 4294967296 / 2
+----
+2147483648
+
+query I
+SELECT 3000000000 * 3
+----
+9000000000
+
+# int4 edges.
+query I
+SELECT 2147483647 - 1
+----
+2147483646
+
+query I
+SELECT -2147483647 - 1
+----
+-2147483648
+
+query I
+SELECT -2147483648
+----
+-2147483648
+
+# Every column is evaluated.
+query III
+SELECT 1 + 1, 2 * 2, 9 / 3
+----
+2 4 3
