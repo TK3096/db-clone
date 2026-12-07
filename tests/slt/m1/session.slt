@@ -1,0 +1,23 @@
+# M1: the session survives errors and empty queries.
+
+query I
+SELECT 1
+----
+1
+
+statement error division by zero
+SELECT 1 / 0
+
+# Same connection, still usable.
+query I
+SELECT 2
+----
+2
+
+statement error syntax error
+SELECT SELECT
+
+query I
+SELECT 3
+----
+3

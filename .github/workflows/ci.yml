@@ -20,4 +20,30 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --no-fail-fast
-  # The PG 18 oracle job (.slt files against a postgres:18 service container) is added in M1 step 7.
+
+  # Runs the same .slt files against real Postgres 18. Expected results must be real PG behaviour;
+  # divergences are tagged `onlyif postgres` / `onlyif db-clone`.
+  oracle:
+    name: slt oracle (postgres 18)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --test slt
+        env:
+          SLT_TARGET: postgres
+          SLT_HOST: 127.0.0.1
+          SLT_PORT: "5432"

@@ -1,0 +1,87 @@
+# M1: literals and the result shape of SELECT.
+
+query I
+SELECT 1
+----
+1
+
+query I
+SELECT 007
+----
+7
+
+query T
+SELECT 'hi'
+----
+hi
+
+query T
+SELECT 'it''s'
+----
+it's
+
+query T
+SELECT ''
+----
+(empty)
+
+query T
+SELECT 'two words'
+----
+two words
+
+query T
+SELECT TRUE
+----
+t
+
+query T
+select false
+----
+f
+
+# Several columns in one row.
+query ITT
+SELECT 1, 'a', true
+----
+1 a t
+
+# Keywords are case-insensitive; a trailing semicolon is allowed.
+query I
+sElEcT 42;
+----
+42
+
+# Whitespace and line comments are ignored.
+query I
+SELECT -- the answer
+  42
+----
+42
+
+# int4 range ends; past it the literal is bigint.
+query I
+SELECT 2147483647
+----
+2147483647
+
+query I
+SELECT 2147483648
+----
+2147483648
+
+query I
+SELECT 9223372036854775807
+----
+9223372036854775807
+
+# divergence: PG makes a literal past int8 `numeric`; db-clone has no numeric type yet.
+onlyif postgres
+query I
+SELECT 9223372036854775808
+----
+9223372036854775808
+
+onlyif db-clone
+query error value "9223372036854775808" is out of range for type bigint
+SELECT 9223372036854775808
