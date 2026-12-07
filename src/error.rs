@@ -51,17 +51,27 @@ pub enum Error {
 impl Error {
     /// The SQLSTATE code for ErrorResponse field `C`, e.g. `"42601"`.
     pub fn sqlstate(&self) -> &'static str {
-        todo!()
+        match self {
+            Error::Syntax { .. } => "42601",
+            Error::NumericOutOfRange(_) | Error::ValueOutOfRange { .. } => "22003",
+            Error::DivisionByZero => "22012",
+            Error::UndefinedBinaryOperator { .. } | Error::UndefinedUnaryOperator { .. } => "42883",
+            Error::Protocol(_) => "08P01",
+            Error::Io(_) => "58030",
+        }
     }
 
     /// The 1-based char position for ErrorResponse field `P`. `Some` only for `Syntax`.
     pub fn position(&self) -> Option<usize> {
-        todo!()
+        match self {
+            Error::Syntax { position, .. } => Some(*position),
+            _ => None,
+        }
     }
 
     /// True if the connection must close after reporting this error (severity FATAL).
     pub fn is_fatal(&self) -> bool {
-        todo!()
+        matches!(self, Error::Protocol(_) | Error::Io(_))
     }
 }
 
@@ -75,9 +85,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Error::Io(e) => write!(f, "I/O error: {e}"),
-            Error::Syntax { message, position } => {
-                write!(f, "syntax error at position {position}: {message}")
-            }
+            Error::Syntax { message, .. } => write!(f, "{message}"),
             Error::NumericOutOfRange(ty) => write!(f, "{} out of range", ty.name()),
             Error::ValueOutOfRange { value, ty } => write!(
                 f,

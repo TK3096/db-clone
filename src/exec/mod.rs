@@ -10,6 +10,9 @@
 pub mod eval;
 
 use crate::error::Error;
+use crate::exec::eval::{column_name, eval};
+use crate::sql::ast::Statement;
+use crate::sql::parser::parse;
 use crate::types::{DataType, Value};
 
 /// What a query produced.
@@ -26,5 +29,20 @@ pub enum QueryResult {
 
 /// Parses and runs one query.
 pub fn execute(sql: &str) -> Result<QueryResult, Error> {
-    todo!()
+    match parse(sql)? {
+        Statement::Empty => Ok(QueryResult::Empty),
+        Statement::Select(exprs) => {
+            let row: Vec<Value> = exprs.iter().map(eval).collect::<Result<_, _>>()?;
+            let columns = exprs
+                .iter()
+                .zip(row.iter())
+                .map(|(expr, value)| (column_name(expr), value.data_type()))
+                .collect();
+
+            Ok(QueryResult::Rows {
+                columns,
+                rows: vec![row],
+            })
+        }
+    }
 }

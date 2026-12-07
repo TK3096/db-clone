@@ -11,7 +11,7 @@
 //! - `--` starts a line comment, skipped up to the end of the line.
 //! - Out of scope in M1 (syntax error): `"quoted identifiers"`, `/* block comments */`, decimals like `1.5`.
 
-use std::{iter::Peekable, str::Chars};
+use std::{fmt, iter::Peekable, str::Chars};
 
 use crate::error::Error;
 
@@ -39,6 +39,26 @@ pub enum Token {
     RParen,
     Comma,
     Semicolon,
+}
+
+impl fmt::Display for Token {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Token::Plus => write!(f, "+"),
+            Token::Minus => write!(f, "-"),
+            Token::Star => write!(f, "*"),
+            Token::Slash => write!(f, "/"),
+            Token::LParen => write!(f, "("),
+            Token::RParen => write!(f, ")"),
+            Token::Comma => write!(f, ","),
+            Token::Semicolon => write!(f, ";"),
+            Token::Number(value) | Token::Ident(value) => write!(f, "{value}"),
+            Token::String(s) => write!(f, "'{}'", s.replace("'", "''")),
+            Token::Keyword(Keyword::Select) => write!(f, "SELECT"),
+            Token::Keyword(Keyword::True) => write!(f, "TRUE"),
+            Token::Keyword(Keyword::False) => write!(f, "FALSE"),
+        }
+    }
 }
 
 /// A token plus the 1-based char position where it starts.

@@ -38,6 +38,12 @@ impl Parser {
     }
 
     fn parse_statement(&mut self) -> Result<Statement, Error> {
+        if self.tokens.is_empty()
+            || (self.tokens.len() == 1 && matches!(self.tokens[0].token, Token::Semicolon))
+        {
+            return Ok(Statement::Empty);
+        }
+
         if !matches!(self.peek_token(), Some(Token::Keyword(Keyword::Select))) {
             return Err(self.error_here());
         }
@@ -137,7 +143,7 @@ impl Parser {
     fn error_here(&self) -> Error {
         match self.peek() {
             Some(spanned) => Error::Syntax {
-                message: format!("syntax error at or near \"{:?}\"", spanned.token),
+                message: format!("syntax error at or near \"{}\"", spanned.token),
                 position: spanned.position,
             },
             None => Error::Syntax {

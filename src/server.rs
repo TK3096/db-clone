@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::error::Error;
+use crate::session::Session;
 
 /// Server configuration.
 pub struct Config {
@@ -61,4 +62,8 @@ impl Server {
     }
 }
 
-fn handle_connection(_stream: TcpStream, _db: Arc<Database>) {}
+fn handle_connection(stream: TcpStream, db: Arc<Database>) {
+    if let Err(e) = Session::new(stream, db).run() {
+        eprintln!("connection error: {e}")
+    }
+}
